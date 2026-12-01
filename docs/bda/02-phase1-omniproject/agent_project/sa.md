@@ -236,17 +236,32 @@ Hệ thống triển khai 16 chốt chặn kiểm thử an toàn thông tin chuy
 
 ---
 
-## 6. Lộ trình Triển khai Kế thừa & Tài liệu Liên quan
+## 6. Bộ 12 Quyết Định Kiến Trúc (`ADR-OPA-001` → `ADR-OPA-012`) & Tài Liệu Liên Quan
 
-* **Giai đoạn 0: Nền tảng Bảo mật & Hạ tầng** *(Đã hoàn tất Bước 0.1 & Bước 0.2 — Neon pgvector 0.8.7, role `opagent_svc`, cặp khóa `Ed25519 kid_v1`, Render Environment Groups, benchmark LLM PASS)*.
-* **Giai đoạn I: Nền tảng Dữ liệu Core, ADT Security Guard & Khởi tạo `opagent_service`** *(Bước 1 $\rightarrow$ Bước 4)*.
-* **Giai đoạn II: Triển khai 7 Bộ Tính năng & 4 StateGraphs** *(Bước 5 $\rightarrow$ Bước 8)*.
-* **Giai đoạn III: Kiểm thử Tải, 16 SEC-AGT Security Gate & Tích hợp UI** *(Bước 9 $\rightarrow$ Bước 11)*.
+| Mã ADR | Quyết Định Kiến Trúc Đã Chốt & Nghiệm Thu | Tài Liệu Gốc |
+| :---: | :--- | :---: |
+| **`ADR-OPA-001`** | Tách `6+2` Single-Shot Chains (`0` checkpointer) vs. `4` LangGraph `StateGraph` (`durability="exit"`). | [`01`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/01_opagent_source_architecture.md), [`02`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/02_opagent_technology_evaluation_adr.md) |
+| **`ADR-OPA-002`** | Dùng `pgvector 0.8.7` (`vector(1024)` + HNSW + GIN RRF) ngay trong PostgreSQL Core thay Qdrant. | [`01`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/01_opagent_source_architecture.md), [`02`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/02_opagent_technology_evaluation_adr.md) |
+| **`ADR-OPA-003`** | Giao tiếp Core $\leftrightarrow$ `opagent_service` qua HTTP/1.1 Keep-Alive (`undici` / `httpx(http2=False)`) + SSE + Unified `AgentRunRelayService` (`SSE -> WS`). | [`01`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/01_opagent_source_architecture.md) |
+| **`ADR-OPA-004`** | Xác thực Zero-Trust bằng **Agent Delegation Token (`EdDSA Ed25519`)** + `X-Agent-Service-Key` + 9-step PEP/PDP. | [`03`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/03_opagent_security_authorization_architecture.md) |
+| **`ADR-OPA-005`** | Tái dùng `ProactiveHealthMonitorCron` + PG Advisory Lock + Redis TTL thay cho BullMQ riêng. | [`02`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/02_opagent_technology_evaluation_adr.md) |
+| **`ADR-OPA-006`** | Zero LLM-Initiated Commit: chỉ giữ `20` tools `READ`/`STAGE`, mọi `COMMIT` chạy qua User JWT + OCC tại Core. | [`03`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/03_opagent_security_authorization_architecture.md) |
+| **`ADR-OPA-007`** | Chiến lược Multi-Provider LLM Strategy Factory (`google_ai_studio`, `cloudflare`, `openrouter`, `ollama_cloud`, `aws_bedrock`). | [`02`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/02_opagent_technology_evaluation_adr.md) |
+| **`ADR-OPA-008`** | Short-Term Memory 2 kênh (`Atomic TurnGroup` + `StructuredWorkingState <= 8KB`) & Long-Term `agent_preferences` JSONB allowlist. | [`04`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/04_opagent_memory_context_management_architecture.md) |
+| **`ADR-OPA-009`** | Progressive 3-Tier Tool/Skill Disclosure & `ToolPayloadOffloader` (`> 2KB` $\rightarrow$ `ref_id`; RAM-only cho `> INTERNAL`). | [`04`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/04_opagent_memory_context_management_architecture.md) |
+| **`ADR-OPA-010`** | `ThreadConcurrencyGuard` (`409` + `< 50ms` Lua fencing), `StructuredOutputRepairExecutor` 2 tầng, `IsolatedWorkerBarrier`. | [`05`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/05_opagent_reliability_eval_and_ops_architecture.md) |
+| **`ADR-OPA-011`** | 3-Zone Graceful Budget Degradation (`80%` Yellow / `100%` Red), `PromptRegistry`, & `45`-Case AI Eval Harness. | [`05`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/05_opagent_reliability_eval_and_ops_architecture.md) |
+| **`ADR-OPA-012`** | In-House **Admin Agent Monitor & Trace Inspector** (`8` KPIs, `CTX-01..08`, 7-Stage Classifier, S4 Redaction, `14d/30d` retention) thay LangSmith Cloud. | [`06`](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/06_opagent_admin_observability_and_trace_monitor_architecture.md) |
 
-👉 **Các tài liệu kỹ thuật liên kết trực tiếp:**
+👉 **Trọn bộ 7 Tài Liệu Kiến Trúc & Hiện Vật Phase 9 (`[COMPLETED — 2026-12-01]`):**
 * [01_opagent_source_architecture.md](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/01_opagent_source_architecture.md)
 * [02_opagent_technology_evaluation_adr.md](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/02_opagent_technology_evaluation_adr.md)
 * [03_opagent_security_authorization_architecture.md](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/03_opagent_security_authorization_architecture.md)
+* [04_opagent_memory_context_management_architecture.md](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/04_opagent_memory_context_management_architecture.md)
+* [05_opagent_reliability_eval_and_ops_architecture.md](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/05_opagent_reliability_eval_and_ops_architecture.md)
+* [06_opagent_admin_observability_and_trace_monitor_architecture.md](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/06_opagent_admin_observability_and_trace_monitor_architecture.md)
+* [07_opagent_multimodal_io_and_ui_interaction_architecture.md](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/architecture/07_opagent_multimodal_io_and_ui_interaction_architecture.md)
 * [09_opagent_multi_agent_ecosystem_changelog.md](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/change_log/09_opagent_multi_agent_ecosystem_changelog.md)
+* [09_opagent_multi_agent_qa_qc_report.md](file:///Users/macbookair/Downloads/source/omnimer_team/backend_otm/opagent_service/docs/qa-qc/09_opagent_multi_agent_qa_qc_report.md)
 * [01_SRS_OPAGENT_MULTI_AGENT_ECOSYSTEM.md](./01_SRS_OPAGENT_MULTI_AGENT_ECOSYSTEM.md)
 * [02_RTM_OPAGENT_MULTI_AGENT_ECOSYSTEM.csv](./02_RTM_OPAGENT_MULTI_AGENT_ECOSYSTEM.csv)

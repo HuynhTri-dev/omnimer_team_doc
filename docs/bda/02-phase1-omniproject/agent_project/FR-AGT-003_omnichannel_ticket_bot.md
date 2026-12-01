@@ -118,6 +118,19 @@ sequenceDiagram
 - **Exception / Error case:**
   - Hội thoại có câu hỏi trùng với tài liệu `RESTRICTED_SECURITY` (như lỗ hổng Pentest) -> Vector filter chặn không trả nội dung nhạy cảm ra gợi ý trả lời khách hàng.
   - Support cố tình chuyển Ticket leo thang vào Project `DELIVERY` nhưng chưa chọn `parent_fr_id` -> Core chặn kéo sang `IN_PROGRESS` với mã `HTTP 422` theo `BR-001`.
+
+---
+
+## 6. Cơ Chế Phản Hồi Ngoài Giờ Tất Định (`After-Hours Template-Based Auto-Reply` — `SEC-AGT-16`)
+
+1. **Tách biệt chế độ Trong giờ vs. Ngoài giờ (`Workspace.after_hours_auto_reply_enabled`, `business_hours_json` `UTC+7`):**
+   - **Trong giờ hành chính:** 100% chế độ **Copilot** (`support_copilot` 1-LLM-Turn); AI chỉ gợi ý câu trả lời, tạo nháp Ticket (`#6`), leo thang Delivery (`#7`) hoặc ghi chú bàn giao ca (`#20` `INTERNAL_NOTE`) cho CSKH duyệt.
+   - **Ngoài giờ hành chính:** Chỉ kích hoạt khi `after_hours_auto_reply_enabled = true` (mặc định `OFF`, có nút **Kill Switch** tức thời trên Unified Inbox).
+2. **6 Cổng Cứng Tất Định (`AfterHoursAutoReplyService.ts` — Zero LLM Freeform Reply):**
+   - Core truyền danh sách `ApprovedAutoReplyTemplate` (`status = 'APPROVED'`) vào input của chain `inbound-triage`.
+   - LLM chỉ được phép trả `{ intent, severity, matched_template_id, confidence }` (`0` quyền sinh văn bản tự do gửi khách).
+   - Core kiểm tra đủ 6 điều kiện trước khi gửi: *(1)* Đang ngoài giờ hành chính theo `UTC+7`; *(2)* `securityFlag === 'NONE'` (chặn Prompt Injection / Model Hijacking); *(3)* `intent === 'FAQ'`; *(4)* `severity` thuộc `P3_MEDIUM | P4_LOW` (mọi `P1_CRITICAL` / `P2_HIGH` chuyển ngay sang cảnh báo khẩn / `AUTO_TICKET_P1`); *(5)* `confidence >= ngưỡng cấu hình` và `matched_template_id` khớp đúng bản ghi `status = 'APPROVED'` thuộc Workspace; *(6)* Khóa chống spam Redis `auto_reply:{conversation_id}` (TTL `30` phút) chưa tồn tại.
+   - Khi đạt cả 6 cổng, Core gửi **nguyên văn 100% `templateBody`** của mẫu đã duyệt và ghi `AuditLog` (`AGENT_AUTO_REPLY_SENT`).
   - CSKH 2 (trong chế độ `STRICT_ASSIGNED_ONLY`) yêu cầu Bot tóm tắt bàn giao ca hoặc truy xuất hội thoại Telegram/Slack/Zalo thuộc danh sách khách của CSKH 1 -> Tool Facade lọc theo `X-User-Id` và chỉ trả về dữ liệu tệp khách của CSKH 2.
 
 **Acceptance Criteria (Gherkin):**
