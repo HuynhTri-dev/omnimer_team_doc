@@ -17,9 +17,10 @@
 *   $W_{size}$: Trọng số độ phức tạp (Dựa trên Story Points).
 *   $C_{ontime}$: Hệ số đúng hạn ($1.0$ nếu đúng hạn, $-0.1$ mỗi ngày trễ, min là $0$).
 *   $C_{quality}$: Hệ số chất lượng ($1.0$ nếu pass QA lần 1, $-0.2$ cho mỗi vòng reopen).
+*   $C_{wip}$: Hệ số tuân thủ WIP Limit từ Phase 1 ($1.0$ nếu trong lúc làm Task không vượt WIP limit, $-0.2$ cho mỗi lần vi phạm WIP limit, min là $0$).
 
 **Công thức:**  
-$$S_{task} = W_{size} \times (0.6 \times C_{ontime} + 0.4 \times C_{quality})$$
+$$S_{task} = W_{size} \times (0.5 \times C_{ontime} + 0.3 \times C_{quality} + 0.2 \times C_{wip})$$
 
 ### 1.2 Data Contract (Outbound HRM Sync Payload)
 Dữ liệu đẩy sang HRM cuối tháng qua POST Request:
@@ -42,8 +43,14 @@ Dữ liệu đẩy sang HRM cuối tháng qua POST Request:
 **Mô tả:** Cảnh báo rủi ro về phân bổ nguồn lực.
 
 ### 2.1 Thuật toán
-*   **Capacity Overload:**  
-    $$\text{Workload} = \sum (\text{Story points of active tasks in Sprint})$$  
+*   **Capacity Overload (Kết hợp 2 tầng):**
+    *   *Tầng 1 (Real-time / Task-level):* Kiểm tra **WIP Limit** từ Phase 1 (số lượng Task đang làm song song của nhân sự) để cảnh báo tức thì khi kéo/assign Task.
+    *   *Tầng 2 (Sprint / Resource-level):*
+
+    $$
+    \text{Workload} = \sum (\text{Story points of active tasks in Sprint})
+    $$
+
     Nếu $\text{Workload} > \text{Velocity\_Trung\_Bình\_3\_Sprint\_Gần\_Nhất} \times 1.1$ $\rightarrow$ Báo đỏ.
 *   **Bus Factor:**  
     Nếu một Task yêu cầu Skill Tag "DevOps" mà Project chỉ có 1 thành viên sở hữu Skill này $\rightarrow$ Đánh dấu rủi ro `Bus Factor = 1`.
@@ -57,8 +64,8 @@ Dữ liệu đẩy sang HRM cuối tháng qua POST Request:
 Dữ liệu đầu vào:
 - **BAC (Budget at Completion):** Ngân sách tổng.
 - **PV (Planned Value):** Giá trị kế hoạch theo tiến độ thời gian.
-- **EV (Earned Value):** Giá trị thực tế đạt được (Dựa trên số % task Done).
-- **AC (Actual Cost):** Chi phí thực tế (Lương nhân sự $\times$ thời gian log time).
+- **EV (Earned Value):** Giá trị thực tế đạt được (Tính theo % Story Points của các Task đã Done $\times$ BAC).
+- **AC (Actual Cost):** Chi phí thực tế (Hourly Rate nhân sự $\times$ Logged Hours từ hệ thống tracking Phase 1).
 
 Các chỉ số tính toán Real-time:
 *   **SPI (Schedule Performance Index) = EV / PV** ($< 1.0$ là Trễ tiến độ).
@@ -76,9 +83,10 @@ Các chỉ số tính toán Real-time:
 
 ### 4.1 Thuật toán RAG (Red-Amber-Green)
 Tính điểm Composite Risk Score (CRS) từ 0-100:
-*   SPI $< 0.8 \rightarrow$ +40 pts.
-*   CPI $< 0.85 \rightarrow$ +40 pts.
-*   Bus Factor = 1 phát sinh $\rightarrow$ +20 pts.
+*   SPI $< 0.8 \rightarrow$ +35 pts.
+*   CPI $< 0.85 \rightarrow$ +35 pts.
+*   Bus Factor = 1 phát sinh $\rightarrow$ +15 pts.
+*   WIP Violation Rate (từ Phase 1) $> 20\% \rightarrow$ +15 pts.
 
 **Xếp loại màu:**
 *   $\text{CRS} \ge 60$: **RED** (Nguy hiểm, Lãnh đạo phải can thiệp - Management by Exception).
