@@ -29,22 +29,21 @@ Bắt đầu đọc ở đây nếu bạn mới tham gia dự án.
 
 ---
 
-### [03. Phase 2: Control & Analytics](./03-phase2-control-analytics/PHASE2_CONTROL_ANALYTICS_MERGED.md)
+### [03. Phase 2: Control & Analytics](./03-phase2-control-analytics/README.md)
 *Giai đoạn kiểm soát: Nguồn lực, KPI và Tài chính.*
-- Động cơ chấm điểm KPI tự động, chống gian lận.
-- Cảnh báo quá tải (Overload) và điểm nghẽn (Bus Factor).
-- Dashboard EVM (Earned Value Management).
-- Đồng bộ dữ liệu sang HRM/Payroll.
-- **Tài liệu gộp**: Chứa FRD, AC, và Sơ đồ Trình tự.
+- Động cơ chấm điểm KPI tự động, chống gian lận ([FR-KPI-001](./03-phase2-control-analytics/FR-KPI-001_scoring_engine_hrm_sync.md)).
+- Cảnh báo quá tải (Overload) và điểm nghẽn (Bus Factor) ([FR-RES-001](./03-phase2-control-analytics/FR-RES-001_capacity_bus_factor_alert.md)).
+- Dashboard EVM (Earned Value Management) ([FR-FIN-001](./03-phase2-control-analytics/FR-FIN-001_financial_evm.md)) & Leadership RAG Heatmap ([FR-ANA-001](./03-phase2-control-analytics/FR-ANA-001_leadership_rag_heatmap.md)).
+- **Đặc tả & Truy vết**: [Master SRS Phase 2](./03-phase2-control-analytics/01_SRS_PHASE2_CONTROL_ANALYTICS.md) · [RTM Phase 2 (CSV)](./03-phase2-control-analytics/02_RTM_PHASE2_CONTROL_ANALYTICS.csv) · [Bản gộp gốc](./03-phase2-control-analytics/PHASE2_CONTROL_ANALYTICS_MERGED.md).
 
 ---
 
-### [04. Phase 3: Governance & Traceability](./04-phase3-governance/PHASE3_GOVERNANCE_MERGED.md)
+### [04. Phase 3: Governance & Traceability](./04-phase3-governance/README.md)
 *Giai đoạn quản trị: Chống lạm phát phạm vi (Scope Creep) và kiểm soát chất lượng.*
-- Hệ thống truy vết vạn vật (End-to-End Traceability).
-- Cổng bàn giao bắt buộc (Mandatory Handover Gates).
-- Hội đồng Kiểm soát Thay đổi (Change Control Board - CCB).
-- **Tài liệu gộp**: Chứa FRD, AC, và Sơ đồ Trình tự.
+- Hệ thống truy vết vạn vật 6 cấp & Chặn Orphan Task 2 lớp ([FR-TRC-001](./04-phase3-governance/FR-TRC-001_end_to_end_traceability_engine.md)).
+- Cổng bàn giao bắt buộc `G0 -> G6` & 18 tài liệu chuẩn ([FR-GOV-001](./04-phase3-governance/FR-GOV-001_mandatory_handover_gates.md)).
+- Hội đồng Kiểm soát Thay đổi CCB `E1 -> E4` & Atomic EVM Re-Baselining ([FR-GOV-002](./04-phase3-governance/FR-GOV-002_change_control_board_ccb.md)).
+- **Đặc tả & Truy vết**: [Master SRS Phase 3](./04-phase3-governance/01_SRS_PHASE3_GOVERNANCE_TRACEABILITY.md) · [RTM Phase 3 (CSV)](./04-phase3-governance/02_RTM_PHASE3_GOVERNANCE_TRACEABILITY.csv) · [Từ điển & Hợp đồng Quản trị](./04-phase3-governance/00_domain_terminology.md) · [Lộ trình Phase 3](./04-phase3-governance/00_DEVELOPMENT_PHASES_ROADMAP.md) · [Bản gộp gốc](./04-phase3-governance/PHASE3_GOVERNANCE_MERGED.md).
 
 ---
 
