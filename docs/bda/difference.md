@@ -64,7 +64,7 @@ Trong Core hiện tại chỉ mới có *Timesheet, Burndown và Throughput kỹ
 #### B. BDA Phase 3: Governance & Traceability (Quản trị Chuẩn mực & Chống Vibe Coding)
 Trong Core hiện tại mới chỉ có *Subtasks, Deliverables của Task và Ingestion kế hoạch*. Phase 3 thiết lập cơ chế pháp chế doanh nghiệp chặt chẽ:
 1. **End-to-End Traceability Engine (`FR-TRC-001` - Chống "Vibe Coding"):**
-   * **Quy tắc chặn Task mồ côi (Anti-Orphan Task Rule):** Cấm lập trình viên hoặc PM tạo Task tự do nếu Task đó không link ngược về `User Story` $\rightarrow$ `Functional Requirement (FR)` $\rightarrow$ `Business Requirement (BR)` $\rightarrow$ `Mục tiêu Chiến lược (Objective)`.
+   * **Liên kết truy vết tùy chọn:** Task có thể gắn về `User Story`, `FR`, `NFR` hoặc `BR`, nhưng không bắt buộc (nới từ 2026-12-25).
    * Cây phả hệ truy vết (Traceability Tree) từ Mục tiêu công ty xuống từng dòng Git Commit Hash.
 2. **Cổng nghiệm thu bắt buộc toàn dự án - Handover Gates (`FR-GOV-001`):**
    * Quản lý vòng đời dự án qua các cổng từ **G0 (Khởi tạo) $\rightarrow$ G6 (Đóng dự án)**.

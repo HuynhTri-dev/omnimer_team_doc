@@ -10,7 +10,7 @@ Bộ tài liệu bao gồm kiến trúc **5 Hồ sơ Quản trị Dự án (`Gov
 
 Thay vì áp một khuôn Waterfall cứng nhắc lên mọi đội ngũ, Phase 3 `v2.0` trang bị **5 Hồ sơ Quản trị Chuẩn (`ENTERPRISE_SOFTWARE`, `AGILE_PRODUCT`, `RND_POC`, `BUSINESS_CAMPAIGN`, `BAU_OPERATIONS`)** gắn liền với hệ thống Project Templates (`FR-PRJ-018`) dựa trên 3 trụ cột tối ưu:
 
-1. **Zero "Vibe Coding" & Zero MTTR Friction (`FR-TRC-001`):** Chặn Orphan Task 2 lớp kết hợp nút kỹ thuật **`NFR`** và cửa ứng cứu sự cố **`HOTFIX_FAST_TRACK` (SLA hậu kiểm 24h, khóa cổng `DONE`)**; định tuyến chính xác Git Commit trên cả **Monorepo đa dự án** qua mã ngắn **`<PROJECT_KEY>-<NUMBER>`** (VD: `OMNI-101`); và đo thực chất **3 chỉ số độ phủ trên Nút Yêu cầu Lá (`Leaf_Task`, `Test_Design`, `Effective_Test_Pass`)**.
+1. **Zero "Vibe Coding" & Zero MTTR Friction (`FR-TRC-001`):** Liên kết yêu cầu tùy chọn (`BL-TRC-001.1`) kết hợp nút kỹ thuật **`NFR`** và cửa ứng cứu sự cố **`HOTFIX_FAST_TRACK` (SLA hậu kiểm 24h, khóa cổng `DONE`)**; định tuyến chính xác Git Commit trên cả **Monorepo đa dự án** qua mã ngắn **`<PROJECT_KEY>-<NUMBER>`** (VD: `OMNI-101`); và đo thực chất **3 chỉ số độ phủ trên Nút Yêu cầu Lá (`Leaf_Task`, `Test_Design`, `Effective_Test_Pass`)**.
 2. **Progressive Stage-Gates & Anti-Deadlock Sign-off (`FR-GOV-001`):** Gắn cổng `G0..G6` với **Khóa Vận hành Tiệm tiến** (`Start Sprint 1`, `Start Sprint 2+`, `Release HandoverPackage`, `Archive Project`) để chấm dứt nạn *"nộp dồn tài liệu đối phó ngày cuối"*; tách riêng **`Gate_Readiness_Score` vs `Waiver_Ratio` (`> 30%` cảnh báo PMO)**; và tự động mở **`Single-Specialist Fallback`** lên Director/Admin khi team nhỏ chỉ có 1 chuyên gia kỹ thuật duy nhất.
 3. **Hybrid 3-Axis CCB & Forward-Only PV Re-Baselining (`FR-GOV-002`):** Định lượng thay đổi trên **3 trục (`%Budget`, `%WorkingDays`, `%Scope_SP`) so với cam kết gốc `v1`**, kết hợp **Trần Tiền/Ngày Tuyệt đối** (chặn lọt khoản chi trăm ngàn USD ở siêu dự án), **Sàn Chống Nhiễu** (không làm phiền CEO vì 1–2 ngày ở dự án nhỏ) và phân biệt **Cải tiến Hiệu suất ($\Delta \le 0$)** với **Cắt giảm Scope**; đồng thời tái phân bổ **`Forward-Only PV`** bảo toàn 100% lịch sử Burn Rate quá khứ trong `FinancialEvmEngine` và tự động leo thang khi quá hạn **SLA `24h/48h/72h`**.
 
@@ -51,7 +51,7 @@ flowchart LR
     end
 
     P1_TMPL <-->|"5 Governance Profiles & Progressive Sprint/Archive Locks"| GOV1
-    P1_TASK <-->|"2-Tier Anti-Orphan, Hotfix Gate & Cascade EC-01"| TRC
+    P1_TASK <-->|"Optional Requirement Link, Hotfix Gate & Cascade EC-01"| TRC
     P1_DOC -->|"TEST_PLAN PASS/FAIL -> Effective Test Coverage"| TRC
     P1_DOC <-->|"SHA-256 Sign-off, 0 Critical Findings & Release Lock"| GOV1
 

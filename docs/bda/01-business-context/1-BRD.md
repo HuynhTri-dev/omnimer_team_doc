@@ -2,7 +2,7 @@
 **Project Name:** OmniMer Enterprise PMIS  
 **Date:** 2026-09-09  
 **Status:** Baseline  
-**Version:** 2.0.0  
+**Version:** 2.1.0  
 
 ---
 
@@ -56,7 +56,7 @@ Business Rules constrain how the business operates and dictate system behavior.
 
 | BR ID | Rule Statement | Enforces Objective |
 | :---: | :--- | :---: |
-| **BR-001** | A User Story or Task cannot transition to "In Progress" unless it is explicitly linked to a parent Functional Requirement. | OBJ-01 |
+| **BR-001** | A Task may optionally be linked to a requirement (BR, FR, NFR or US). An unlinked Task can be created and worked on in any project type; the system reports it as unlinked instead of blocking it. *(Relaxed 2026-12-25; previously a mandatory link before "In Progress".)* | OBJ-01 |
 | **BR-002** | The system must block the approval of Gate G4 (Handover) if the Documentation Quality Score is less than 100%. | OBJ-02 |
 | **BR-003** | Any resource allocated to more than 100% capacity across concurrent projects must trigger an immediate Amber/Red conflict alert on the Leadership Dashboard. | OBJ-03 |
 | **BR-004** | Change Requests (CR) that impact the budget or schedule by more than 5% must require Sponsor approval; >15% requires Portfolio Board approval. | OBJ-04 |

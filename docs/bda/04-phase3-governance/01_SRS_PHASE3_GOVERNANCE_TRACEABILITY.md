@@ -34,7 +34,7 @@ Tài liệu SRS này đóng vai trò là hợp đồng thiết kế kỹ thuật
 
 | Phân Hệ Chức Năng | Mã FR Chính | Global RTM / BRD Alignment | Các Tính Năng Con (12 Sub-FRs) | User Stories (`8 US`) | Tài Liệu Đặc Tả Chi Tiết | Số Test Cases |
 |---|---|---|---|---|---|---|
-| **End-to-End Traceability Engine** | `FR-TRC-001` | `OBJ-01/OBJ-TRACEABILITY` · `BR-001` | `FR-TRC-001.1` (Multi-Profile `OBJ..US` + `NFR`), `FR-TRC-001.2` (2-Tier Orphan Guard + `HOTFIX_FAST_TRACK`), `FR-TRC-001.3` (`PROJECT_KEY-NUMBER` Git Webhook & TC), `FR-TRC-001.4` (3-Metric Leaf Coverage & Cascade `EC-01`) | `US-TRC-001`, `US-TRC-002`, `US-TRC-003` | [`FR-TRC-001_end_to_end_traceability_engine.md`](./FR-TRC-001_end_to_end_traceability_engine.md) | `9 TCs` (`TC-TRC-001.1a` .. `001.4c`) |
+| **End-to-End Traceability Engine** | `FR-TRC-001` | `OBJ-01/OBJ-TRACEABILITY` · `BR-001` | `FR-TRC-001.1` (Multi-Profile `OBJ..US` + `NFR`), `FR-TRC-001.2` (Optional Requirement Link + `HOTFIX_FAST_TRACK`), `FR-TRC-001.3` (`PROJECT_KEY-NUMBER` Git Webhook & TC), `FR-TRC-001.4` (3-Metric Leaf Coverage & Cascade `EC-01`) | `US-TRC-001`, `US-TRC-002`, `US-TRC-003` | [`FR-TRC-001_end_to_end_traceability_engine.md`](./FR-TRC-001_end_to_end_traceability_engine.md) | `9 TCs` (`TC-TRC-001.1a` .. `001.4c`) |
 | **Mandatory Handover Gates** | `FR-GOV-001` | `OBJ-02/OBJ-GOVERNANCE` · `BR-002` | `FR-GOV-001.1` (Profile Gates `G0..G6` & Post-`G0` Profile Lock), `FR-GOV-001.2` (Progressive Sprint/Archive Locks & Dual Metrics), `FR-GOV-001.3` (Role AuthZ & `Single-Specialist Fallback`), `FR-GOV-001.4` (5 Core Pillars & `>30%` Waiver Alert) | `US-GOV-001`, `US-GOV-003` | [`FR-GOV-001_mandatory_handover_gates.md`](./FR-GOV-001_mandatory_handover_gates.md) | `9 TCs` (`TC-GOV-001.1a` .. `001.4c`) |
 | **Multi-Model CCB & Re-Baselining** | `FR-GOV-002` | `OBJ-04/OBJ-GOVERNANCE` · `BR-004` | `FR-GOV-002.1` (3-Axis `v1`-Anchored Impact & Sign Asymmetry), `FR-GOV-002.2` (Hybrid `% + Caps + Noise Floor`, Salami & SLA `24/48/72h`), `FR-GOV-002.3` (Baseline Freeze), `FR-GOV-002.4` (ACID Re-Baselining & `Forward-Only PV Scaling`) | `US-GOV-002`, `US-GOV-004`, `US-GOV-005` | [`FR-GOV-002_change_control_board_ccb.md`](./FR-GOV-002_change_control_board_ccb.md) | `10 TCs` (`TC-GOV-002.1a` .. `002.4d`) |
 
@@ -42,7 +42,7 @@ Tài liệu SRS này đóng vai trò là hợp đồng thiết kế kỹ thuật
 
 | Mã Quyết Định | Vấn Đề Nghiệp Vụ / Kỹ Thuật | Quyết Định Kiến Trúc Khóa Cứng (`v2.0`) |
 |---|---|---|
-| **`DD-P3-01`** | Xung đột thời điểm chặn Orphan Task (`POST /tasks` vs `BR-001 IN_PROGRESS` vs Personal/Intake). | Chặn 2 lớp: `HTTP 400` trên `POST /tasks` trực tiếp; miễn trừ `Personal Space` & `Subtask`; cho phép Ticket ngoại vi vào `TODO` (`UNLINKED_TRIAGE`) nhưng chặn `HTTP 409` khi sang `IN_PROGRESS` hoặc vào Sprint `ACTIVE`. |
+| **`DD-P3-01`** | Xung đột thời điểm chặn Orphan Task (`POST /tasks` vs `BR-001 IN_PROGRESS` vs Personal/Intake). | **Thay thế ngày 2026-12-25:** liên kết yêu cầu là tùy chọn, Root Task không gắn yêu cầu vẫn được tạo (`NOT_REQUIRED`) và Ticket `UNLINKED_TRIAGE` được chuyển tiến độ, để các nghiệp vụ ngoài phần mềm dùng được. Quyết định cũ là chặn 2 lớp (`HTTP 400` lúc tạo, `HTTP 409` khi sang `IN_PROGRESS`). |
 | **`DD-P3-02`** | Mâu thuẫn 4 bộ số ngưỡng CCB trong bản thảo gốc. | Chuẩn hóa 4 miền BVA không trùng biên cho thành phần `%`: `E1` ($< 5.0\%$), `E2` ($5.0\%..10.0\%$), `E3` ($> 10.0\%..20.0\%$), `E4` ($> 20.0\%$). |
 | **`DD-P3-03`** | Liên kết 18 tài liệu `G0..G6` với kho `ProjectAsset` Phase 1 (`FR-DOC-001`). | Tái sử dụng trực tiếp `ProjectAssetVersion`, mã băm `SHA-256`, chữ ký `signature_sha256` và cổng kiểm tra `0 Critical Findings` của `FR-DOC-001`. |
 | **`DD-P3-04`** | Thu thập bằng chứng mã nguồn & kiểm thử trong cây truy vết. | Hỗ trợ song song Inbound GitHub/GitLab Webhook (`HMAC-SHA256` `timingSafeEqual`) + gắn link DoD thủ công + đồng bộ kết quả Test Case từ `TEST_PLAN`. |
@@ -151,7 +151,7 @@ flowchart LR
 
 | HTTP Status | Mã Lỗi (`code`) | Điều Kiện Kích Hoạt |
 | :---: | :--- | :--- |
-| `400` | `ORPHAN_TASK_NOT_PERMITTED` | Tạo trực tiếp Root Task thông thường (`is_emergency_hotfix = false`) thiếu `linked_requirements[]` hợp lệ. |
+| `400` | `ORPHAN_TASK_NOT_PERMITTED` | `linked_requirements[]` có gửi nhưng chứa nút không tồn tại, khác dự án hoặc sai loại theo `governance_profile`; hoặc Hotfix thiếu `incident_summary`. |
 | `400` | `INACTIVE_REQUIREMENT_LINK` | Gắn Task vào nút yêu cầu đã `CLOSED` hoặc `DEPRECATED`. |
 | `401` | `INVALID_WEBHOOK_SIGNATURE` | Sai chữ ký `HMAC-SHA256` trên GitHub/GitLab Webhook. |
 | `403` | `GOVERNANCE_PROFILE_LOCKED` | PM cố tự ý đổi hoặc hạ cấp `governance_profile` sau khi dự án đã vượt cổng `G0_INITIATION`. |
@@ -162,7 +162,6 @@ flowchart LR
 | `403` | `BASELINE_FROZEN_CCB_REQUIRED` | Sửa trực tiếp `PUT /evm/budget-config`, `target_end_date` hoặc thêm/đóng `BR`/`FR`/`NFR` sau cổng `G1` ngoài luồng CCB. |
 | `403` | `INSUFFICIENT_CCB_AUTHORITY` | Cấp thấp hơn cố duyệt Change Request yêu cầu cấp thẩm quyền cao hơn. |
 | `403` | `IMMUTABLE_BASELINE_HISTORY` | Cố `UPDATE` hoặc `DELETE` trên bảng `Project_Baseline_Version` hoặc `Change_Request_Approval_Log`. |
-| `409` | `TRACEABILITY_LINK_REQUIRED` | Kéo Ticket `UNLINKED_TRIAGE` sang `IN_PROGRESS` hoặc gán vào Sprint `ACTIVE` khi chưa gắn `FR`/`NFR`/`US`. |
 | `409` | `HOTFIX_RETRO_LINK_REQUIRED` | Cố chuyển Task `HOTFIX_PENDING_LINK` sang `DONE`, đóng Sprint hoặc vượt cổng `G4` khi chưa gắn retro-link. |
 | `409` | `TASK_TRACEABILITY_INVALIDATED` | Chuyển tiếp tiến độ trên Task đang mang cờ Đỏ `INVALIDATED` (`EC-01`). |
 | `409` | `GATE_G0_REQUIRED_FOR_SPRINT` / `GATE_G2_REQUIRED_FOR_SPRINT_2` | Khóa Vận hành Tiệm tiến chặn `Start Sprint 1` (khi chưa qua `G0`) hoặc `Start Sprint 2+` (trên Enterprise khi chưa qua `G1 & G2`). |

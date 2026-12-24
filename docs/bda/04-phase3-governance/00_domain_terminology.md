@@ -36,9 +36,9 @@
   * Là nút **`US`** (nếu một `FR`/`NFR` đã được phân rã thành các `US` con đang `ACTIVE`).
   * Là chính nút **`FR` / `NFR` / `BR`** (nếu nút đó không phân rã thêm cấp con, hoặc dự án vận hành ở các Profile 2 tầng gọn như `AGILE_PRODUCT`, `RND_POC`, `BUSINESS_CAMPAIGN`).
 
-### 2.2 Chặn Orphan Task 2 Lớp & Cửa Khẩn cấp Có Hậu kiểm (`HOTFIX_FAST_TRACK`)
-* **Lớp 1 (`POST /tasks` Direct Creation Guard):** Chặn `HTTP 400 ORPHAN_TASK_NOT_PERMITTED` đối với mọi Root Task tạo thủ công bình thường trên dự án không phải Personal Space nếu thiếu `linked_requirements[]` đang `ACTIVE`. Miễn trừ cho `Personal Space` (`NOT_REQUIRED`), `Subtask` (`INHERITED_FROM_PARENT`), và Ticket tự động từ OmniChannel/Public Form/OPAgent vào cột `TODO` (`UNLINKED_TRIAGE`).
-* **Lớp 2 (`IN_PROGRESS` & `ACTIVE` Sprint Gate — `BR-001`):** Chặn `HTTP 409 TRACEABILITY_LINK_REQUIRED` khi kéo bất kỳ Task `UNLINKED_TRIAGE` nào sang `IN_PROGRESS` hoặc đưa vào Sprint `ACTIVE`.
+### 2.2 Liên kết Yêu cầu Tùy chọn & Cửa Khẩn cấp Có Hậu kiểm (`HOTFIX_FAST_TRACK`)
+* **Lúc tạo (`POST /tasks`):** `linked_requirements[]` là tùy chọn. Để trống thì Root Task nhận `NOT_REQUIRED`; có gửi thì mỗi nút phải thuộc dự án, đúng loại theo `governance_profile` và đang `ACTIVE` (`HTTP 400` nếu sai). `Subtask` nhận `INHERITED_FROM_PARENT`; Ticket từ OmniChannel/Public Form/OPAgent nhận `UNLINKED_TRIAGE`.
+* **Lúc thực thi (`BR-001`):** Task chưa gắn yêu cầu (`NOT_REQUIRED`, `UNLINKED_TRIAGE`) được chuyển cột và vào Sprint `ACTIVE` bình thường.
 * **Cửa Khẩn cấp P0 (`is_emergency_hotfix = true` — `HOTFIX_PENDING_LINK`):** Cho phép kỹ sư trực ca ứng cứu sự cố Production tạo Task Hotfix (bắt buộc nhập `incident_summary >= 20` ký tự) vào thẳng `IN_PROGRESS` để vá lỗi ngay (không cản trở `MTTR`), bắn cảnh báo tức thì cho `PM` & `Tech Lead`, nhưng **khóa cứng không cho chuyển sang `DONE`, không cho đóng Sprint và không cho vượt cổng `G4`** (`HTTP 409 HOTFIX_RETRO_LINK_REQUIRED`) cho tới khi được gắn hậu kiểm (`retro-link`) vào `FR`/`NFR` bị ảnh hưởng trong vòng **SLA 24 giờ**.
 
 ### 2.3 Bộ 3 Chỉ số Độ phủ Thực chất & Cascade Invalidation (`EC-01`)

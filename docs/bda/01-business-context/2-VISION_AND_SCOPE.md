@@ -34,8 +34,8 @@ OmniMer is built on a single, uncompromising philosophy:
 OmniMer will provide the following core capabilities to enforce its philosophy:
 
 1. **End-to-End Traceability Engine:**
-   - Enforces strict linkage: Objective → Business Requirement (BR) → Functional Requirement (FR) → User Story (US) → Test Case.
-   - Rejects "orphan tasks" (tasks not linked to a business requirement) to prevent vibe coding.
+   - Supports optional linkage: Objective → Business Requirement (BR) → Functional Requirement (FR) → User Story (US) → Test Case.
+   - Reports tasks that are not linked to a requirement, without blocking them, so non-software teams can use the same task flow.
 
 2. **Mandatory Handover Quality Gates:**
    - Automated checklist enforcing the completion of all 18 mandatory documentation artifacts before a project phase can transition or be handed over.

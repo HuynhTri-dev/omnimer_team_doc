@@ -1,12 +1,12 @@
 # Feature: End-to-End Traceability Engine (FR-TRC-001 — v2.0 Multi-Archetype Edition)
 
-**Mô tả:** Phân hệ **Động cơ Truy vết Toàn trình (End-to-End Traceability Engine)** thiết lập và cưỡng chế chuỗi liên kết khép kín từ Mục tiêu Chiến lược (`Strategic Objective — OBJ`) $\rightarrow$ Yêu cầu Nghiệp vụ (`Business Requirement — BR`) $\rightarrow$ Yêu cầu Chức năng / Phi Chức năng (`FR` / `NFR`) $\rightarrow$ Câu chuyện Người dùng (`User Story — US`) $\rightarrow$ Tác vụ Thực thi (`Root Task` mang mã chuẩn `<PROJECT_KEY>-<TASK_NUMBER>`) $\rightarrow$ Bằng chứng Mã nguồn & Kiểm thử (`Git Commit / Merge Request` & `Test Case`). Hệ thống thích ứng độ sâu cây truy vết theo **5 Hồ sơ Quản trị (`Governance_Profile`)**, triệt tiêu **"Vibe Coding"** qua cơ chế chặn Orphan Task 2 lớp kết hợp cửa ứng cứu sự cố có hậu kiểm (**`HOTFIX_FAST_TRACK` SLA 24h**), đo lường thực chất **3 chỉ số độ phủ trên Nút Yêu cầu Lá (`Leaf Requirement`)**, và tự động đánh cờ dây chuyền (**Cascade Invalidation `EC-01`**) khi yêu cầu cha bị đóng.
+**Mô tả:** Phân hệ **Động cơ Truy vết Toàn trình (End-to-End Traceability Engine)** thiết lập và cưỡng chế chuỗi liên kết khép kín từ Mục tiêu Chiến lược (`Strategic Objective — OBJ`) $\rightarrow$ Yêu cầu Nghiệp vụ (`Business Requirement — BR`) $\rightarrow$ Yêu cầu Chức năng / Phi Chức năng (`FR` / `NFR`) $\rightarrow$ Câu chuyện Người dùng (`User Story — US`) $\rightarrow$ Tác vụ Thực thi (`Root Task` mang mã chuẩn `<PROJECT_KEY>-<TASK_NUMBER>`) $\rightarrow$ Bằng chứng Mã nguồn & Kiểm thử (`Git Commit / Merge Request` & `Test Case`). Hệ thống thích ứng độ sâu cây truy vết theo **5 Hồ sơ Quản trị (`Governance_Profile`)**, triệt tiêu **"Vibe Coding"** qua cơ chế liên kết yêu cầu tùy chọn kết hợp cửa ứng cứu sự cố có hậu kiểm (**`HOTFIX_FAST_TRACK` SLA 24h**), đo lường thực chất **3 chỉ số độ phủ trên Nút Yêu cầu Lá (`Leaf Requirement`)**, và tự động đánh cờ dây chuyền (**Cascade Invalidation `EC-01`**) khi yêu cầu cha bị đóng.
 
 **Priority:** P0 (Critical — Must-have)
 
 **Traceability:**
 - **BRD Objective:** `OBJ-01/OBJ-TRACEABILITY` (*Eradicate "Vibe Coding" via Strict Traceability*, kế thừa [`OBJ-01`](../01-business-context/1-BRD.md) và [`RTM.csv`](../05-traceability/RTM.csv))
-- **Parent BRD Business Rule:** `BR-001` (*A User Story or Task cannot transition to "In Progress" unless explicitly linked to a parent Functional / Non-Functional Requirement*)
+- **Parent BRD Business Rule:** `BR-001` (*A Task may optionally be linked to a requirement; an unlinked Task is reported, not blocked*, nới ngày 2026-12-25)
 - **Feature Business Rules & NFR:** `BL-TRC-001.1`, `BL-TRC-001.2`, `BL-TRC-001.3`, `BL-TRC-001.4`, `BL-TRC-001.5`, `NFR-P3-PERF-01`, `NFR-P3-SEC-01`, `NFR-P3-SEC-02`
 - **User Stories:** `US-TRC-001`, `US-TRC-002`, `US-TRC-003`
 - **Test Cases (`9 TCs`):** `TC-TRC-001.1a`, `TC-TRC-001.2a`, `TC-TRC-001.2b`, `TC-TRC-001.2c`, `TC-TRC-001.3a`, `TC-TRC-001.3b`, `TC-TRC-001.4a`, `TC-TRC-001.4b`, `TC-TRC-001.4c`
@@ -23,7 +23,7 @@
 | FR ID | Requirement Description | Input | Output | Associated Business Rule | Priority |
 |---|---|---|---|---|---|
 | **FR-TRC-001.1** | **Profile-Adaptive Traceability Registry (`OBJ -> BR -> FR/NFR -> US`):** Cho phép BA, Product Owner, Tech Lead, PM và Workspace Admin quản lý cây yêu cầu với 5 loại nút (`OBJ`, `BR`, `FR`, **`NFR`**, `US`) theo chiều sâu thích ứng với `Project.governance_profile`:<br/>- **`ENTERPRISE_SOFTWARE`:** Yêu cầu đủ phân cấp chuẩn (`OBJ -> BR -> FR/NFR -> US`, cho phép `NFR` nối thẳng vào `BR` hoặc `OBJ` cho công việc hạ tầng/bảo mật/tech debt).<br/>- **`AGILE_PRODUCT`, `RND_POC`, `BUSINESS_CAMPAIGN`, `BAU_OPERATIONS`:** Hỗ trợ cây rút gọn 2 tầng (`OBJ -> FR/NFR/US/BR`) để loại bỏ thủ tục rườm rà mà vẫn đảm bảo 100% truy vết chiến lược. Khóa thêm/đóng nút đã vào Baseline nếu chưa có Change Request (`FR-GOV-002`). | `workspace_id`, `project_id`, `node_type` (`OBJ, BR, FR, NFR, US`), `ref_code`, `title`, `parent_node_id`, `is_testable`, `priority`, `version` | Bản ghi `Requirement_Node` cách ly theo `workspace_id`, chống vòng lặp DAG, kiểm soát OCC `version` | `BL-TRC-001.2`, `BL-GOV-002.1` | Must-have |
-| **FR-TRC-001.2** | **Two-Tier Anti-Orphan Guard & `HOTFIX_FAST_TRACK` (24h SLA):** Thực thi kiểm soát chống Task mồ côi:<br/>1) **Lớp 1 (`POST /tasks`):** Trên dự án không phải Personal Space, chặn tạo trực tiếp Root Task thông thường nếu `linked_requirements[]` rỗng hoặc trỏ tới nút không `ACTIVE` (`HTTP 400 ORPHAN_TASK_NOT_PERMITTED`). Miễn trừ cho `Personal Space` (`NOT_REQUIRED`), `Subtask` (`INHERITED_FROM_PARENT`), và Ticket ngoại vi tự động từ OmniChannel/Public Form/OPAgent vào cột `TODO` (`UNLINKED_TRIAGE`).<br/>2) **Lớp 2 (`IN_PROGRESS` & `ACTIVE` Sprint Gate):** Chặn cứng `HTTP 409 TRACEABILITY_LINK_REQUIRED` khi kéo Task `UNLINKED_TRIAGE` sang `IN_PROGRESS` hoặc gán vào Sprint `ACTIVE`.<br/>3) **Cửa Khẩn cấp P0 (`is_emergency_hotfix = true`):** Cho phép vào thẳng `IN_PROGRESS` với `traceability_status = HOTFIX_PENDING_LINK` (bắt buộc `incident_summary >= 20` ký tự, bắn cảnh báo cho PM & Tech Lead), nhưng **chặn cứng chuyển sang `DONE`, chặn đóng Sprint và chặn cổng `G4` (`HTTP 409 HOTFIX_RETRO_LINK_REQUIRED`)** cho tới khi gắn hậu kiểm vào `FR`/`NFR` trong SLA 24h. | Payload `POST /api/v1/tasks` (`linked_requirements[]`, `is_emergency_hotfix`, `incident_summary`), `PATCH /api/v1/tasks/{id}/status` | Task có mã chuẩn `<PROJECT_KEY>-<TASK_NUMBER>` và `traceability_status` hợp lệ (hoặc `HTTP 400` / `HTTP 409` chuẩn RFC 7807) | `BL-TRC-001.1`, `BL-TRC-001.5` (`BR-001`) | Must-have |
+| **FR-TRC-001.2** | **Optional Requirement Link & `HOTFIX_FAST_TRACK` (24h SLA):**<br/>1) **Lúc tạo (`POST /tasks`):** `linked_requirements[]` là tùy chọn. Để trống thì Root Task nhận `NOT_REQUIRED`; có gửi thì chỉ nhận nút hợp lệ đang `ACTIVE` (`HTTP 400 ORPHAN_TASK_NOT_PERMITTED` / `INACTIVE_REQUIREMENT_LINK`). `Personal Space` nhận `NOT_REQUIRED`, `Subtask` nhận `INHERITED_FROM_PARENT`, Ticket từ OmniChannel/Public Form/OPAgent nhận `UNLINKED_TRIAGE`.<br/>2) **Lúc thực thi:** Task chưa gắn yêu cầu được chuyển cột và vào Sprint `ACTIVE` bình thường.<br/>3) **Cửa Khẩn cấp P0 (`is_emergency_hotfix = true`):** Cho phép vào thẳng `IN_PROGRESS` với `traceability_status = HOTFIX_PENDING_LINK` (bắt buộc `incident_summary >= 20` ký tự, bắn cảnh báo cho PM & Tech Lead), nhưng **chặn cứng chuyển sang `DONE`, chặn đóng Sprint và chặn cổng `G4` (`HTTP 409 HOTFIX_RETRO_LINK_REQUIRED`)** cho tới khi gắn hậu kiểm vào `FR`/`NFR` trong SLA 24h. | Payload `POST /api/v1/tasks` (`linked_requirements[]`, `is_emergency_hotfix`, `incident_summary`), `PATCH /api/v1/tasks/{id}/status` | Task có mã chuẩn `<PROJECT_KEY>-<TASK_NUMBER>` và `traceability_status` hợp lệ (hoặc `HTTP 400` / `HTTP 409` chuẩn RFC 7807) | `BL-TRC-001.1`, `BL-TRC-001.5` (`BR-001`) | Must-have |
 | **FR-TRC-001.3** | **Project-Key Git Webhook Parser (`<PROJECT_KEY>-<NUMBER>`) & Test Case Linkage:** Cấp mã ngắn duy nhất theo Project cho từng Task (`display_code`, VD: `OMNI-101`). Thu thập tự động Git Commit & Pull/Merge Request từ GitHub/GitLab Webhook (xác thực `HMAC-SHA256` hằng số thời gian) bằng bộ parser nhận diện chính xác `<PROJECT_KEY>-<NUMBER>` trên cả kiến trúc **Monorepo đa dự án** (kèm gắn thủ công từ cổng DoD `FR-PRJ-008`); đồng thời đồng bộ kết quả thực thi Test Case (`PASS`/`FAIL`/`UNEXECUTED`) từ `TEST_PLAN` (`FR-DOC-001`) về từng Nút Yêu cầu Lá. | GitHub/GitLab Webhook + HMAC Header, `Project.project_key`, `Task.display_code`, dữ liệu `parsedSheetSummary` của `TEST_PLAN` | Bản ghi `Task_Git_Commit_Link` idempotent và trạng thái kiểm thử chi tiết trên từng Nút Yêu cầu Lá | `BL-TRC-001.2`, `BL-TRC-001.4` | Must-have (`Git Link`) / Should-have (`Webhook Auto-Parse`) |
 | **FR-TRC-001.4** | **6-Level Traceability Tree, 3-Metric Leaf Coverage & Cascade Invalidation (`EC-01`):** Xuất đồ thị JSON phân cấp (`p95 <= 300ms`, bảo vệ `isPrivate` Task) kèm **3 chỉ số độ phủ thực chất trên Nút Yêu cầu Lá (`Leaf_Task_Coverage`, `Test_Design_Coverage`, `Effective_Test_Pass_Coverage`)**. Khi một `BR`/`FR`/`NFR`/`US` bị chuyển sang `CLOSED`/`DEPRECATED`, kích hoạt **Cascade Invalidation (`EC-01`)**: gắn cờ Đỏ `INVALIDATED` cho mọi Root Task chưa `DONE` mất toàn bộ nhánh cha `ACTIVE`, khóa chuyển tiến độ tiếp và bắn WebSocket cảnh báo cho PM xử lý (`RE_LINK` hoặc `CANCEL_TASK`). | `GET /api/v3/projects/{id}/traceability-tree`, sự kiện `PATCH /api/v3/requirements/{node_id}/status` | Đồ thị DAG JSON + 3 chỉ số độ phủ Nút Lá; sự kiện `TRACEABILITY_CASCADE_INVALIDATED` | `BL-TRC-001.2`, `BL-TRC-001.3` (`EC-01`) | Must-have |
 
@@ -63,7 +63,7 @@
 
 | BR ID | Rule Name & Description | Applies to FR | Parent BRD BR |
 |---|---|---|---|
-| **BL-TRC-001.1** | **Two-Tier Orphan Task Block Rule:** (a) Trên dự án chuẩn (`isPersonal = false`), tạo trực tiếp Root Task thông thường (`is_emergency_hotfix = false`) qua `POST /api/v1/tasks` bắt buộc có `linked_requirements[]` trỏ tới nút lá/nút yêu cầu `ACTIVE` đúng quy định của `governance_profile`; nếu thiếu ném `HTTP 400 ORPHAN_TASK_NOT_PERMITTED`. (b) Miễn trừ lúc tạo cho `Personal Space` (`NOT_REQUIRED`), `Subtask` (`INHERITED_FROM_PARENT`), và Ticket tự động từ OmniChannel/Public Form/OPAgent vào cột `TODO` (`UNLINKED_TRIAGE`). (c) Chặn cứng `HTTP 409 TRACEABILITY_LINK_REQUIRED` khi kéo bất kỳ Task `UNLINKED_TRIAGE` nào sang `IN_PROGRESS`/`IN_REVIEW`/`DONE` hoặc đưa vào Sprint `ACTIVE`. | `FR-TRC-001.2` | `BR-001` |
+| **BL-TRC-001.1** | **Optional Requirement Link (nới ngày 2026-12-25):** (a) Tạo Root Task không bắt buộc `linked_requirements[]`; để trống thì `traceability_status = NOT_REQUIRED`. (b) Nếu có gửi, mỗi nút phải thuộc dự án (hoặc cấp workspace), đúng loại theo `governance_profile` và đang `ACTIVE`; sai thì `HTTP 400`. (c) `Subtask` nhận `INHERITED_FROM_PARENT`, Ticket tự động nhận `UNLINKED_TRIAGE`; cả hai được chuyển tiến độ và vào Sprint `ACTIVE` mà không cần gắn yêu cầu. | `FR-TRC-001.2` | `BR-001` |
 | **BL-TRC-001.2** | **Profile-Adaptive DAG, Leaf Coverage & `isPrivate` Invariant:** Cây truy vết hỗ trợ nút `NFR` cho công việc kỹ thuật và kiểm tra độ sâu theo `governance_profile` (4 tầng cho `ENTERPRISE_SOFTWARE`, 2+ tầng linh hoạt cho các Profile khác). Mọi chỉ số độ phủ tính trên tập Nút Yêu cầu Lá ($\mathcal{L}_{\text{active}}$). Khi xuất cây truy vết, bắt buộc lọc `workspace_id` và thực thi **Guard 2 (`isPrivate` Fail-Closed)**: ẩn toàn bộ định danh/nội dung Private Task đối với mọi user khác `creatorId`. | `FR-TRC-001.1`, `FR-TRC-001.3`, `FR-TRC-001.4` | `BR-001` |
 | **BL-TRC-001.3** | **Cascade Invalidation on Closed Requirement (`EC-01`):** Đóng `BR`/`FR`/`NFR`/`US` tự động đánh cờ Đỏ `traceability_status = INVALIDATED` cho mọi Root Task chưa `DONE` không còn nhánh `ACTIVE` nào khác, khóa chuyển tiến độ cho tới khi PM thực hiện `RE_LINK` hoặc `CANCEL_TASK`; bảo toàn bất biến các Task đã `DONE`. | `FR-TRC-001.4` | `BR-001` |
 | **BL-TRC-001.4** | **Monorepo-Safe Git Webhook HMAC & Idempotency:** Xác thực chữ ký `HMAC-SHA256` hằng số thời gian (`timingSafeEqual`, sai trả `HTTP 401`); phân giải mã `<PROJECT_KEY>-<TASK_NUMBER>` duy nhất trong `workspace_id` và xử lý idempotent theo `(workspace_id, provider, repository_name, commit_sha, task_id)`. | `FR-TRC-001.3` | `BR-001` |
@@ -81,7 +81,7 @@
 | **EC-TRC-04** | **Dự án Marketing (`BUSINESS_CAMPAIGN`) hoặc AI PoC (`RND_POC`):** Team không dùng cấu trúc 4 tầng `OBJ -> BR -> FR -> US`. | Động cơ đọc `project.governance_profile`, cho phép tạo cây 2 tầng (`OBJ-MKT-01 -> BR-DELIVERABLE-01`) và gắn trực tiếp Task `MKT-12` vào `BR-DELIVERABLE-01` mà không ép tạo `FR`/`US` giả. | `HTTP 201 Created`, `Leaf_Task_Coverage` tính chuẩn trên `BR-DELIVERABLE-01` |
 | **EC-TRC-05** | **Ảo giác Độ phủ Bề mặt trên `FR` lớn & Test Case bị `FAIL`:** `FR-PAY-01` chia thành `4 US` (`US-1..US-4`), mới tạo Task cho `US-1` (bỏ trống `US-2..4`); hoặc `US-1` có 2 Test Case trong đó 1 Test Case đang `FAIL`. | Tập Nút Lá $\mathcal{L}_{\text{active}}$ gồm 4 nút `US-1..4` $\Rightarrow$ `Leaf_Task_Coverage` báo trung thực **`25.0%`** (chứ không báo ảo `100%`). Do `US-1` còn 1 Test Case `FAIL` $\Rightarrow$ `Test_Design_Coverage` tính cho `US-1` nhưng `Effective_Test_Pass_Coverage` ghi nhận **`0.0%`** cho `US-1` và chặn cổng `G4`. | Số liệu phản ánh trung thực 100% chất lượng thực tế |
 | **EC-TRC-06** | **Một Git Monorepo chứa commit `[OMNI-101] [PAY-101]` của 2 Project khác nhau trong cùng Workspace:** | Bộ parser tách được 2 cặp `(OMNI, 101)` và `(PAY, 101)`, tra cứu theo `(workspace_id, project_key, task_number)` và gắn cùng commit hash đó cho đúng cả Task số 101 của dự án `OMNI` lẫn Task số 101 của dự án `PAY`, không bao giờ ghi nhầm dự án. | Liên kết chính xác đa dự án trên Monorepo |
-| **EC-TRC-07** | **Personal Space (`isPersonal = true`), Subtasks (`parent_task_id != null`), và Ticket OmniChannel/Public Form:** | Personal Space nhận `NOT_REQUIRED` (và trả `404` cho non-owner theo Guard 3); Subtask nhận `INHERITED_FROM_PARENT`; Ticket ngoại vi nhận `UNLINKED_TRIAGE` ở cột `TODO` nhưng bị chặn `HTTP 409 TRACEABILITY_LINK_REQUIRED` khi kéo sang `IN_PROGRESS` hoặc đưa vào Sprint `ACTIVE`. | Đúng hành vi bảo vệ 2 lớp |
+| **EC-TRC-07** | **Personal Space (`isPersonal = true`), Subtasks (`parent_task_id != null`), và Ticket OmniChannel/Public Form:** | Personal Space nhận `NOT_REQUIRED` (và trả `404` cho non-owner theo Guard 3); Subtask nhận `INHERITED_FROM_PARENT`; Ticket ngoại vi nhận `UNLINKED_TRIAGE` và được chuyển tiến độ bình thường. | Không chặn |
 | **EC-TRC-08** | **Xóa/Đóng `FR`/`BR`/`NFR` sau khi Dự án đã Khóa Baseline tại cổng `G1` (`is_baseline_locked = true`):** | Chặn mọi thao tác thêm mới `ACTIVE` hoặc đóng `FR`/`BR`/`NFR` nếu không truyền kèm `approved_cr_id` đã được Hội đồng CCB phê duyệt (`FR-GOV-002`). | `HTTP 403 Forbidden (BASELINE_FROZEN_CCB_REQUIRED)` |
 | **EC-TRC-09** | **GitHub/GitLab Webhook sai chữ ký HMAC hoặc gửi lặp; hoặc Cây truy vết chứa `isPrivate = true` Task:** | Sai HMAC trả `HTTP 401`; gửi lặp xử lý `ON CONFLICT DO NOTHING` trả `HTTP 200`; Private Task bị loại bỏ chi tiết khỏi payload Cây truy vết đối với mọi user khác `creatorId` (Guard 2). | `HTTP 401` / `HTTP 200` idempotent / Bảo mật `isPrivate` |
 
@@ -204,7 +204,7 @@ Response Payload (`HTTP 200 OK`):
 | Tạo / Sửa `OBJ` & `BR` cấp Chiến lược / Portfolio | ✅ | ✅ | ✅ | 🟡 *(Chỉ `BR` nội bộ Project trước `G1`)* | ❌ | ❌ | ❌ (`403`) |
 | Tạo / Sửa `FR`, `NFR`, `US` trong Project (khi `is_baseline_locked = false`) | ✅ | ❌ *(Read-only)* | ✅ | ✅ *(Project mình)* | ✅ *(Lead / BA trong Project)* | ❌ | ❌ (`403`) |
 | Đóng / Thêm `BR`, `FR`, `NFR` sau khi khóa Baseline (`G1`) | 🟡 *(Bắt buộc kèm `approved_cr_id`)* | 🟡 *(Bắt buộc kèm `approved_cr_id`)* | 🟡 *(Bắt buộc kèm `approved_cr_id`)* | 🟡 *(Bắt buộc kèm `approved_cr_id`)* | ❌ (`403`) | ❌ (`403`) | ❌ (`403`) |
-| Tạo Root Task có `linked_requirements` hoặc bật `is_emergency_hotfix` | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ *(On-call Dev)* | ❌ (`403`) |
+| Tạo Root Task (gắn `linked_requirements` hoặc không) hoặc bật `is_emergency_hotfix` | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ *(On-call Dev)* | ❌ (`403`) |
 | Gắn Retro-link cho Hotfix, phân loại `UNLINKED_TRIAGE` & xử lý `INVALIDATED` | ✅ | ❌ | ❌ | ✅ *(Project mình)* | ✅ *(Lead / BA)* | ❌ | ❌ (`403`) |
 | Xem Cây Truy vết & 3 Chỉ số Độ phủ Nút Lá | ✅ *(Ẩn `isPrivate` người khác)* | ✅ *(Ẩn `isPrivate` người khác)* | ✅ *(Portfolio)* | ✅ *(Project mình)* | ✅ *(Project mình)* | ✅ *(Project mình)* | ❌ (`403`) |
 
@@ -212,7 +212,7 @@ Response Payload (`HTTP 200 OK`):
 
 ## 6. Sơ đồ Kiến trúc & Trình tự (Mermaid Diagrams)
 
-### 6.1 Sequence Diagram: Chặn Orphan 2 Lớp, Cửa Khẩn cấp `HOTFIX_FAST_TRACK` & Cascade Invalidation (`EC-01`)
+### 6.1 Sequence Diagram: Liên kết Tùy chọn, Cửa Khẩn cấp `HOTFIX_FAST_TRACK` & Cascade Invalidation (`EC-01`)
 
 ```mermaid
 sequenceDiagram
@@ -223,9 +223,9 @@ sequenceDiagram
     participant DB as "PostgreSQL (Requirements & Tasks)"
     participant WS as "WebSocket PubSub Gateway"
 
-    Note over Dev,WS: "Luồng 1: Tạo Dev Task thường thiếu link -> Chặn HTTP 400"
+    Note over Dev,WS: "Luồng 1: Tạo Task thường không gắn yêu cầu -> vẫn tạo được"
     Dev->>API: "POST /api/v1/tasks {project_id, title, linked_requirements: [], is_emergency_hotfix: false}"
-    API-->>Dev: "HTTP 400 Bad Request (ORPHAN_TASK_NOT_PERMITTED)"
+    API-->>Dev: "HTTP 201 Created (traceability_status = NOT_REQUIRED)"
 
     Note over Dev,WS: "Luồng 2: Sự cố Production P0 lúc 2h sáng -> HOTFIX_FAST_TRACK (SLA 24h)"
     Dev->>API: "POST /api/v1/tasks {project_id, is_emergency_hotfix: true, incident_summary: 'Redis Prod timeout'}"
@@ -312,28 +312,28 @@ erDiagram
 
 ## 7. User Stories & Acceptance Criteria (Gherkin)
 
-### US-TRC-001: Chặn Task Mồ côi 2 Lớp, Hỗ trợ Nút `NFR` & Cửa Khẩn cấp `HOTFIX_FAST_TRACK`
+### US-TRC-001: Liên kết Yêu cầu Tùy chọn, Hỗ trợ Nút `NFR` & Cửa Khẩn cấp `HOTFIX_FAST_TRACK`
 **Là** Project Manager / Tech Lead,
-**Tôi muốn** hệ thống chặn mọi Dev Task thông thường không gắn `FR`/`NFR`/`US` hợp lệ theo từng `Governance_Profile`, đồng thời mở cửa ứng cứu tức thì có khóa hậu kiểm 24h cho các sự cố `P0 Hotfix`,
-**Để** triệt tiêu 100% nạn "Vibe Coding" trên mọi loại dự án mà không bao giờ làm chậm tốc độ khắc phục sự cố Production hay ép đội kỹ thuật bịa User Story cho việc hạ tầng.
+**Tôi muốn** gắn Task vào `FR`/`NFR`/`US`/`BR` khi cần nhưng không bị bắt buộc, đồng thời có cửa ứng cứu có khóa hậu kiểm 24h cho sự cố `P0 Hotfix`,
+**Để** mọi bộ phận dùng chung được luồng công việc mà vẫn giữ truy vết cho dự án cần nó.
 
 **Acceptance Criteria (Gherkin):**
 ```gherkin
-# Lớp 1: Chặn tạo trực tiếp Orphan Task & Hỗ trợ linh hoạt theo Governance_Profile (TC-TRC-001.2a)
-Scenario: Chặn lưu Task không link và thích ứng chiều sâu cây truy vết theo Governance Profile
+# Lúc tạo: liên kết tùy chọn, có gửi thì phải hợp lệ (TC-TRC-001.2a)
+Scenario: Tạo Task không link và tạo Task gắn vào yêu cầu theo Governance Profile
   Given dự án "OmniMer Core" có governance_profile = "ENTERPRISE_SOFTWARE" (project_key = "OMNI")
   When Developer gửi POST /api/v1/tasks (is_emergency_hotfix = false) với mảng linked_requirements rỗng []
-  Then hệ thống từ chối tạo Task với HTTP 400 Bad Request ("ORPHAN_TASK_NOT_PERMITTED")
+  Then hệ thống tạo Task với HTTP 201, có mã ngắn và traceability_status = "NOT_REQUIRED"
   Given dự án "Q4 Launch" có governance_profile = "BUSINESS_CAMPAIGN" (cây 2 tầng OBJ -> BR)
   When Marketing Specialist tạo Task gắn thẳng vào nút lá "BR-CAMP-01" (đang ACTIVE)
   Then hệ thống cấp mã "MKT-1" và lưu thành công HTTP 201 với traceability_status = "VALID_LINKED"
 
-# Lớp 2: Personal Space, Subtask và Ticket Triage bị chặn ở In Progress (TC-TRC-001.2b)
-Scenario: Miễn trừ Personal Space & Subtask nhưng chặn cứng Ticket Triage khi kéo sang In Progress
+# Lúc thực thi: Task chưa gắn yêu cầu không bị chặn (TC-TRC-001.2b)
+Scenario: Personal Space, Subtask và Ticket Triage chuyển tiến độ bình thường
   Given Task trong Personal Space (isPersonal = true) nhận "NOT_REQUIRED" và Subtask nhận "INHERITED_FROM_PARENT"
   And Ticket khách hàng từ OmniChannel/Public Form vào cột Backlog nhận traceability_status = "UNLINKED_TRIAGE"
   When Developer kéo Ticket "UNLINKED_TRIAGE" sang cột "In Progress" hoặc gán vào Sprint "ACTIVE"
-  Then hệ thống chặn thao tác với HTTP 409 Conflict ("TRACEABILITY_LINK_REQUIRED")
+  Then hệ thống cho phép thao tác
 
 # Nút NFR & Cửa Khẩn cấp P0 Hotfix Fast-Track SLA 24h (TC-TRC-001.2c)
 Scenario: Cho phép P0 Hotfix vào thẳng In Progress để cứu hệ thống nhưng chặn đóng Done khi chưa retro-link vào FR/NFR

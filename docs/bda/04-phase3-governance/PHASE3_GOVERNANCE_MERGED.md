@@ -13,7 +13,7 @@
 **Mô tả:** Cơ chế ép buộc liên kết mọi thành phần mã nguồn và công việc với mục tiêu kinh doanh (Chống Vibe Coding).
 
 ### 1.1 Business Logic & Rules
-*   **BL-TRC-001.1 (Orphan Block Rule):** API `POST /tasks` phải kiểm tra mảng `linked_requirements`. Nếu trống, API ném lỗi `HTTP 400 Bad Request: Orphan tasks are not permitted`.
+*   **BL-TRC-001.1 (Optional Requirement Link):** `linked_requirements` trên `POST /tasks` là tùy chọn. Để trống thì Task vẫn được tạo; nếu có gửi thì từng nút phải hợp lệ và đang `ACTIVE`. *(Nới ngày 2026-12-25)*
 *   **BL-TRC-001.2 (Traceability Tree Generator):** Hệ thống có khả năng xuất đồ thị JSON hoặc hiển thị UI cây liên kết:  
     `Strategic Objective` $\rightarrow$ `Business Requirement (BR)` $\rightarrow$ `Functional Requirement (FR)` $\rightarrow$ `User Story` $\rightarrow$ `Dev Task` $\rightarrow$ `Git Commit Hash` (nếu tích hợp GitLab/GitHub).
 
@@ -83,10 +83,10 @@ Quy tắc tự động tính toán cấp phê duyệt dựa trên `impact_budget
 
 ### 1. End-to-End Traceability & Chống Vibe Coding
 
-#### US-TRC-001: Bắt buộc liên kết Task (Anti-Orphan Task)
+#### US-TRC-001: Liên kết Task với yêu cầu (tùy chọn)
 **Là** Project Manager,
-**Tôi muốn** hệ thống ép buộc mọi Task tạo ra phải được liên kết (link) với một Business Requirement (BR) hoặc Objective,
-**Để** ngăn chặn team code lan man (Vibe Coding) làm lãng phí nguồn lực vào các tính năng không mang lại giá trị.
+**Tôi muốn** gắn được Task với một Business Requirement (BR), FR, NFR hoặc User Story khi cần,
+**Để** theo dõi truy vết mà không cản các bộ phận khác (Sales, Marketing, vận hành) tạo việc.
 
 ```mermaid
 graph LR
@@ -94,7 +94,7 @@ graph LR
     BR --> FR[Functional Requirement]
     FR --> US[User Story]
     US --> T[Dev Task]
-    T -.-> |Phải Link| US
+    T -.-> |Có thể link| US
     style T stroke:#f66,stroke-width:2px,stroke-dasharray: 5 5
 ```
 
@@ -102,7 +102,8 @@ graph LR
 ```gherkin
 Given tôi đang tạo một Dev Task mới trên bảng Scrum
 When tôi cố gắng lưu Task mà không chọn "Parent Objective/User Story"
-Then hệ thống chặn lại và báo lỗi "Task không được mồ côi (Orphan Task). Hãy liên kết với một Yêu cầu Nghiệp vụ."
+Then Task vẫn được tạo và được thống kê là chưa gắn yêu cầu
+And tôi có thể gắn yêu cầu sau trong chi tiết Task
 ```
 
 ---
