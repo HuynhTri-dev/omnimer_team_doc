@@ -13,7 +13,7 @@
 
 ## 2. Business Logic & Rules
 
-* **BL-PRJ-006.1 (Progress Roll-up Calculation):** Trạng thái hoàn thành của Task cha được tự động tính bằng phần trăm (%) số Subtask ở trạng thái `Done` chia cho tổng số Subtasks. `Progress = (Completed_Subtasks / Total_Subtasks) * 100`.
+* **BL-PRJ-006.1 (Progress Roll-up Calculation):** Trạng thái hoàn thành của Task cha được tự động tính bằng phần trăm (%) số Subtask ở trạng thái `Done` chia cho số Subtask chưa bị hủy. `Progress = Completed_Subtasks / (Total_Subtasks - Canceled_Subtasks) * 100`. Khi không còn Subtask nào chưa hủy, tiến độ là 100% nếu Task cha đã `Done`, ngược lại là 0%.
 * **BL-PRJ-006.2 (Hierarchy Depth Limit):** Để tránh phức tạp hóa vòng đời và UI, chỉ cho phép tạo Subtask tối đa **1 cấp độ** (Parent -> Child). Không cho phép tạo Sub-subtask (Grandchild). Nếu đang ở cửa sổ Subtask, nút "Tạo Subtask" sẽ bị ẩn/disable.
 * **BL-PRJ-006.3 (Parent-Child Constraint):** Không thể đánh dấu hoàn thành (Done) Task cha nếu vẫn còn Subtask ở trạng thái Incomplete. Hệ thống sẽ báo lỗi yêu cầu hoàn thành hoặc đóng các Subtask trước.
 
